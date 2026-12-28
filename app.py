@@ -1,6 +1,7 @@
 import streamlit as st
 from assistant import analyze_process
 from datetime import datetime
+from web_research import research_automation_tools
 
 
 # =====================================================
@@ -159,7 +160,170 @@ if st.session_state.analysis_result is not None:
         "This score is an indicative AI-generated assessment, "
         "not a validated measurement."
     )
+    # =====================================================
+    # TECHNOLOGY RECOMMENDATION DASHBOARD
+    # =====================================================
 
+    st.divider()
+
+    st.header("🛠️ Recommended Automation Solution")
+
+    # Primary recommendation
+    primary_tool = result.get(
+        "primary_recommended_tool",
+        "Not available"
+    )
+
+    recommendation_reason = result.get(
+        "recommendation_reason",
+        "No explanation available."
+    )
+
+    st.success(f"⭐ Primary Recommendation: {primary_tool}")
+
+    st.subheader("Why This Tool?")
+
+    st.write(recommendation_reason)
+
+    # Alternative tools
+    st.subheader("Alternative Automation Tools")
+
+    alternative_tools = result.get(
+        "alternative_tools",
+        []
+    )
+
+    if alternative_tools:
+
+        for tool in alternative_tools:
+            st.write(f"• {tool}")
+
+    else:
+        st.info("No alternative tools suggested.")
+
+    # Implementation workflow
+    st.subheader("Suggested Implementation Workflow")
+
+    implementation_steps = result.get(
+        "implementation_steps",
+        []
+    )
+
+    if implementation_steps:
+
+        for number, step in enumerate(
+            implementation_steps,
+            start=1
+        ):
+            st.write(f"{number}. {step}")
+
+    else:
+        st.info("No implementation steps available.")
+
+    st.caption(
+        "Technology recommendations are AI-generated. "
+        "Verify integrations, licensing, and security "
+        "requirements before implementation."
+    )
+    # =====================================================
+    # TECHNOLOGY DECISION MATRIX
+    # =====================================================
+
+    st.divider()
+
+    st.header("📊 Automation Technology Comparison")
+
+    technology_comparison = result.get(
+        "technology_comparison",
+        []
+    )
+
+    if technology_comparison:
+
+        for tech in technology_comparison:
+
+            tool = tech.get("tool", "Unknown Tool")
+            suitability = tech.get("suitability", "Not specified")
+
+            with st.expander(
+                f"🛠️ {tool} | Suitability: {suitability}",
+                expanded=False
+            ):
+
+                st.markdown("**✅ Advantages**")
+                st.write(tech.get("advantages", "Not specified"))
+
+                st.markdown("**⚠️ Limitations**")
+                st.write(tech.get("limitations", "Not specified"))
+
+                st.markdown("**🔗 Integration Requirements**")
+                st.write(
+                    tech.get(
+                        "integration_requirements",
+                        "Not specified"
+                    )
+                )
+
+                st.markdown("**💰 Licensing Considerations**")
+                st.write(
+                    tech.get(
+                        "licensing_considerations",
+                        "Not specified"
+                    )
+                )
+
+    else:
+        st.info("No technology comparison available.")
+
+        st.caption(
+            "Technology suitability is AI-generated. "
+            "Verify capabilities, licensing, and integrations "
+            "before implementation."
+        )
+
+    st.markdown("### 📚 Official Documentation Sources")
+
+    documentation_sources = result.get(
+        "documentation_sources",
+        []
+    )
+
+    if documentation_sources:
+
+        with st.expander(
+            "🔎 View retrieved documentation sources"
+        ):
+
+            for document in documentation_sources:
+
+                tool = document.get("tool", "Unknown")
+                topic = document.get("topic", "Documentation")
+                url = document.get("url", "")
+                excerpt = document.get("content_excerpt", "")
+
+                st.markdown(f"**{tool}: {topic}**")
+
+                if url:
+                    st.markdown(f"[📖 Open official documentation]({url})")
+                    if excerpt:
+                        st.markdown("**📄 Retrieved Documentation Excerpt**")
+                        st.info(excerpt)
+
+                st.divider()
+
+            st.caption(
+                "These sources were retrieved as context for "
+                "the AI analysis. Individual recommendations "
+                "have not yet been independently verified "
+                "against the source content."
+            )
+
+    else:
+
+        st.info(
+            "No relevant official documentation "
+            "was retrieved for this process."
+        )
     # Analysis sections
     sections = {
         "process_overview": "📋 Process Overview",
@@ -535,3 +699,46 @@ else:
     st.info(
         "Run an AI process analysis first to generate a report."
     )
+# =====================================================
+# AUTOMATION TECHNOLOGY ADVISOR
+# =====================================================
+
+st.divider()
+
+st.header("🛠️ Automation Technology Advisor")
+
+st.write(
+    "Compare suitable automation technologies "
+    "and receive implementation recommendations."
+)
+
+if st.button("🔎 Recommend Automation Tools"):
+
+    if not process_description.strip():
+
+        st.warning("Please describe a business process first.")
+
+    else:
+
+        with st.spinner("Evaluating automation technologies..."):
+
+            try:
+
+                recommendation = research_automation_tools(
+                    process_description
+                )
+
+                st.subheader("Technology Recommendation")
+
+                st.markdown(recommendation)
+
+                st.caption(
+                    "Recommendations are AI-generated and "
+                    "have not been verified against live websites."
+                )
+
+            except Exception as e:
+
+                st.error(
+                    f"Technology recommendation failed: {e}"
+                )
