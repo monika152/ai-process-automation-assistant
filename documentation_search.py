@@ -42,11 +42,62 @@ def fetch_documentation(url):
         ):
             element.decompose()
 
-        # Extract readable text
-        text = soup.get_text(
-            separator=" ",
-            strip=True
+        
+        # Prefer the actual documentation article
+        main_content = (
+            soup.select_one("article")
+            or soup.select_one("[role='main']")
+            or soup.select_one("main")
+            or soup
         )
+
+        # Remove navigation and unnecessary elements
+        for element in main_content.select(
+                "nav, footer, header, aside, "
+                "script, style, button, "
+                "[role='navigation']"
+            ):
+            element.decompose()
+
+        
+        # Extract meaningful paragraphs
+        paragraphs = []
+
+        # Extract paragraphs first to reduce navigation noise
+        for element in main_content.find_all("p"):
+
+            paragraph = element.get_text(
+                separator=" ",
+                strip=True
+            )
+
+            # Skip short navigation items
+            if len(paragraph) < 80:
+                continue
+
+                            # Skip authorization and navigation messages
+            unwanted_phrases = [
+                "access to this page requires authorization",
+                "you can try signing in",
+                "you can try changing directories",
+                "table of contents",
+                "exit editor mode"
+            ]
+
+            if any(
+                phrase in paragraph.lower()
+                for phrase in unwanted_phrases
+            ):
+                continue
+
+            paragraphs.append(paragraph)
+
+        # Remove duplicate paragraphs
+        unique_paragraphs = list(
+            dict.fromkeys(paragraphs)
+        )
+
+        text = "\n\n".join(unique_paragraphs)
 
         return text[:5000]
 

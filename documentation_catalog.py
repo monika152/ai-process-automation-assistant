@@ -31,8 +31,9 @@ DOCUMENTATION_CATALOG = [
             "ocr", "extraction", "onboarding"
         ],
         "url": (
-            "https://docs.uipath.com/"
-            "document-understanding"
+            "https://docs.uipath.com/document-understanding/"
+            "automation-cloud/latest/user-guide/"
+            "about-document-understanding"
         )
     },
     {
