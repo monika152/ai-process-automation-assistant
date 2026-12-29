@@ -16,6 +16,34 @@ It combines AI-generated process assessments with a financial calculator to supp
 - Recommends automation opportunities
 - Suggests technologies such as UiPath, Power Automate, Make.com, Python, APIs, OCR, and AI
 - Highlights risks and implementation considerations
+### Automation Technology Comparison
+
+- Compares automation technologies based on suitability.
+- Evaluates advantages and limitations.
+- Identifies integration requirements.
+- Highlights licensing considerations.
+- Presents recommendations in expandable technology cards.
+
+### Official Documentation Retrieval
+
+- Retrieves relevant technical documentation.
+- Includes documentation sources for UiPath and Microsoft Power Automate.
+- Displays documentation links and retrieved excerpts.
+- Helps users investigate AI-generated recommendations.
+
+### Evidence Matching
+
+- Matches recommended technologies with retrieved documentation.
+- Displays supporting documentation inside technology comparison cards.
+- Identifies technologies without matching documentation.
+- Clearly distinguishes source matching from technical claim verification.
+
+### Implementation Recommendations
+
+- Generates suggested implementation steps.
+- Highlights technical dependencies.
+- Identifies potential risks and limitations.
+- Provides questions to clarify before implementation.
 
 ### Automation Potential Assessment
 - Generates an indicative automation score from 0 to 100
@@ -48,30 +76,69 @@ It combines AI-generated process assessments with a financial calculator to supp
 
 ## 📁 Project Structure
 
+### 📁 Project Structure
+
 ```text
 ai-process-automation-assistant/
-│
 ├── app.py
 ├── assistant.py
 ├── config.py
+├── documentation_catalog.py
+├── documentation_search.py
+├── evidence_validation.py
+├── web_research.py
+├── test_documentation.py
+├── test_error_handling.py
+├── test_search.py
 ├── requirements.txt
 ├── README.md
-├── .gitignore
-└── .env
+└── .gitignore
 ```
 
-The `.env` file contains local configuration and must not be committed to GitHub.
+Local `.env` files contain secrets and are excluded from Git.
 
-## ⚙️ Local Setup
+### ⚙️ Local Setup
 
-1. Clone the repository.
-2. Create a Python virtual environment.
-3. Install dependencies:
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/monika152/ai-process-automation-assistant.git
+cd ai-process-automation-assistant
+```
+
+**2. Create a virtual environment**
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**3. Install dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
+**4. Configure your Gemini API key**
+
+Create a `.env` file:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+Never commit this file to GitHub.
+
+**5. Start the application**
+
+```bash
+streamlit run app.py
+```
 4. Create a `.env` file:
 
 ```env
