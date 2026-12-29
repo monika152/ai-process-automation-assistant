@@ -1,7 +1,9 @@
 import streamlit as st
-from assistant import analyze_process
+from assistant import analyze_process, handle_gemini_error
+from google.genai import errors
 from datetime import datetime
 from web_research import research_automation_tools
+from evidence_validation import match_technology_sources
 
 
 # =====================================================
@@ -111,9 +113,14 @@ if st.button("🔍 Analyze Process", type="primary"):
 
                 st.success("Analysis completed successfully!")
 
-            except Exception as e:
+            except errors.APIError as e:
+                st.error(handle_gemini_error(e))
 
-                st.error(f"Analysis failed: {e}")
+            except Exception:
+                st.error(
+                    "An unexpected error occurred during analysis. "
+                    "Please check the application logs."
+                )
 
 
 # =====================================================
@@ -240,10 +247,20 @@ if st.session_state.analysis_result is not None:
 
     if technology_comparison:
 
+        documentation_sources = result.get(
+            "documentation_sources",
+            []
+        )
+
         for tech in technology_comparison:
 
             tool = tech.get("tool", "Unknown Tool")
             suitability = tech.get("suitability", "Not specified")
+
+            evidence = match_technology_sources(
+                tool,
+                documentation_sources
+            )
 
             with st.expander(
                 f"🛠️ {tool} | Suitability: {suitability}",
@@ -272,83 +289,41 @@ if st.session_state.analysis_result is not None:
                     )
                 )
 
+                st.markdown("### 📚 Supporting Documentation")
+
+                if evidence:
+                    for source in evidence:
+
+                        st.markdown(
+                            f"**Topic:** {source.get('topic', 'Unknown')}"
+                        )
+
+                        url = source.get("url", "")
+
+                        if url:
+                            st.markdown(
+                                f"[📖 Open official documentation]({url})"
+                            )
+
+                        st.info(
+                            "Verification status: "
+                            f"{source.get('verification_status', 'Not verified')}"
+                        )
+
+                else:
+                    st.warning(
+                        "⚠️ No matching documentation found "
+                        "for this technology."
+                    )
+
     else:
         st.info("No technology comparison available.")
 
-        st.caption(
-            "Technology suitability is AI-generated. "
-            "Verify capabilities, licensing, and integrations "
-            "before implementation."
-        )
-
-    st.markdown("### 📚 Official Documentation Sources")
-
-    documentation_sources = result.get(
-        "documentation_sources",
-        []
+    st.caption(
+        "Technology suitability is AI-generated. "
+        "Documentation matching does not verify "
+        "individual technical claims."
     )
-
-    if documentation_sources:
-
-        with st.expander(
-            "🔎 View retrieved documentation sources"
-        ):
-
-            for document in documentation_sources:
-
-                tool = document.get("tool", "Unknown")
-                topic = document.get("topic", "Documentation")
-                url = document.get("url", "")
-                excerpt = document.get("content_excerpt", "")
-
-                st.markdown(f"**{tool}: {topic}**")
-
-                if url:
-                    st.markdown(f"[📖 Open official documentation]({url})")
-                    if excerpt:
-                        st.markdown("**📄 Retrieved Documentation Excerpt**")
-                        st.info(excerpt)
-
-                st.divider()
-
-            st.caption(
-                "These sources were retrieved as context for "
-                "the AI analysis. Individual recommendations "
-                "have not yet been independently verified "
-                "against the source content."
-            )
-
-    else:
-
-        st.info(
-            "No relevant official documentation "
-            "was retrieved for this process."
-        )
-    # Analysis sections
-    sections = {
-        "process_overview": "📋 Process Overview",
-        "manual_activities": "🔧 Manual Activities",
-        "automation_opportunities": "⚙️ Automation Opportunities",
-        "recommended_technologies": "🛠️ Recommended Technologies",
-        "potential_benefits": "📈 Potential Benefits",
-        "risks_and_limitations": "⚠️ Risks and Limitations",
-        "questions_before_implementation": "❓ Questions Before Implementation"
-    }
-
-    for key, title in sections.items():
-
-        st.subheader(title)
-
-        content = result.get(key, [])
-
-        if isinstance(content, list):
-
-            for item in content:
-                st.write(f"• {item}")
-
-        else:
-            st.write(content)
-
 
 # =====================================================
 # 7. ROI CALCULATOR
@@ -617,10 +592,36 @@ if st.session_state.analysis_result is not None:
         if isinstance(value, list):
 
             for item in value:
-                report += f"- {item}\n"
+
+                if isinstance(item, dict):
+
+                    # Format dictionary entries
+                    for field, field_value in item.items():
+
+                        field_title = field.replace("_", " ").title()
+
+                        report += (
+                            f"- **{field_title}:** "
+                            f"{field_value}\n"
+                        )
+
+                    report += "\n"
+
+                else:
+                    report += f"- {item}\n"
+
+        elif isinstance(value, dict):
+
+            for field, field_value in value.items():
+
+                field_title = field.replace("_", " ").title()
+
+                report += (
+                    f"- **{field_title}:** "
+                    f"{field_value}\n"
+                )
 
         else:
-
             report += str(value) + "\n"
 
         report += "\n"

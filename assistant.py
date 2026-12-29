@@ -3,8 +3,51 @@ from config import GEMINI_API_KEY
 from google.genai import types
 import json
 from documentation_search import retrieve_relevant_documentation
+from google.genai import errors
+
 # Initialize Gemini client
 client = genai.Client(api_key=GEMINI_API_KEY)
+
+def handle_gemini_error(error):
+    """
+    Convert Gemini API errors into
+    user-friendly messages.
+    """
+
+    if isinstance(error, errors.APIError):
+        status = error.code
+
+        if status == 429:
+            return (
+                "Gemini API quota is currently unavailable "
+                "or has been exceeded. Please check your "
+                "Google AI Studio quota."
+            )
+
+        if status == 503:
+            return (
+                "Gemini is currently experiencing high demand. "
+                "Please try your analysis again later."
+            )
+
+        if status == 500:
+            return (
+                "Gemini encountered a temporary server error. "
+                "Please try again."
+            )
+
+        if status in (401, 403):
+            return (
+                "Gemini API authentication or access failed. "
+                "Please check your API key and permissions."
+            )
+
+        return (
+            f"Gemini API request failed "
+            f"(status {status})."
+        )
+
+    return "An unexpected error occurred during AI analysis."
 
 
 # NEW: Online research function
